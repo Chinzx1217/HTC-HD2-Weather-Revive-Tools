@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SenseRevive</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; font-family: ui-monospace, Consolas, monospace;
+         background:#0d1117; color:#e6edf3; line-height:1.55; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 40px 22px 80px; }
+  h1 { font-size: 1.6rem; margin:.2em 0; }
+  .dot { display:inline-block; width:.7em; height:.7em; border-radius:50%;
+         background:#3fb950; box-shadow:0 0 10px #3fb950; margin-right:.4em; }
+  .card { background:#161b22; border:1px solid #30363d; border-radius:10px;
+          padding:16px 20px; margin:16px 0; }
+  code, pre { background:#0d1117; border:1px solid #30363d; border-radius:6px; }
+  code { padding:2px 6px; color:#79c0ff; }
+  pre { padding:12px 14px; overflow-x:auto; white-space:pre-wrap;
+        word-break:break-all; font-size:.8rem; }
+  h2 { font-size:1.02rem; color:#7ee787; margin-top:0; }
+  .muted { color:#8b949e; font-size:.85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="dot"></span>SenseRevive is running</h1>
+  <p class="muted">Revives the HTC Sense <b>Weather</b> and <b>Stocks</b> widgets
+     on Windows Mobile HTC phones. Server: <code>{{ hostport }}</code>.</p>
+
+  <div class="card">
+    <h2>Registry strings (HKCU\Software\HTC\Manila)</h2>
+    <pre>StockData.ServerURLOverride = http://{{ hostport }}/getstocks?imei=TEST&apptype=finance&src=HTC01
+Weather.ServerURLGeoCodeOverride = http://{{ hostport }}/getweather?ac=TR2cra9U&lat=%s&lon=%s
+Weather.ServerURLOverride = http://{{ hostport }}/getstaticweather?locCode=%ls&ac=TR2cra9U&version=1&device=innovation</pre>
+    <p class="muted">Use this exact ip:port. Reboot the phone after adding them.</p>
+  </div>
+
+  <p class="muted">Self-test from this PC: open
+     <code>http://{{ hostport }}/getstocks</code> — it should respond.</p>
+  <p class="muted">A derivative ("魔改") of the
+     <a href="https://github.com/htc-remanila" style="color:#58a6ff">htc-remanila</a> project.</p>
+</div>
+</body>
+</html>
