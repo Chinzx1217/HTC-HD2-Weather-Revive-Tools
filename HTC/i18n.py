@@ -77,6 +77,16 @@ STRINGS = {
             "   while the PC downloads + converts it ([l] shows progress).",
             "   Undo: install youtube-off.cab from the same page.",
         ],
+        "guide_peep": [
+            "",
+            "--- Peep (HTC Twitter app) -> Bluesky ---",
+            "P1. Bluesky: Settings -> Privacy and security -> App passwords",
+            "    -> add one (Twitter itself can't be revived: its API is paid).",
+            "P2. Phone browser -> http://{hp}/hd2 -> install peep-on.cab",
+            "    (points {phosts} at this PC), soft-reset.",
+            "P3. Open Peep, sign in with your Bluesky handle",
+            "    (e.g. name.bsky.social) and the App password.",
+        ],
         "guide_mail": [
             "",
             "--- Email (Gmail in Outlook Mobile) ---",
@@ -170,6 +180,16 @@ STRINGS = {
             "8. 软重启，打开 YouTube。每个视频第一次播放要等电脑下载+转码",
             "   （按 [l] 看进度）。",
             "   还原：同一页面安装 youtube-off.cab。",
+        ],
+        "guide_peep": [
+            "",
+            "--- Peep（HTC 的 Twitter 程序）→ Bluesky ---",
+            "P1. Bluesky：设置 → 隐私与安全 → 应用专用密码 → 新建一个",
+            "    （Twitter 本身救不回来：它的 API 现在收费）。",
+            "P2. 手机浏览器开 http://{hp}/hd2 → 安装 peep-on.cab",
+            "    （把 {phosts} 指到这台电脑），软重启。",
+            "P3. 打开 Peep，用 Bluesky 帐号（如 name.bsky.social）",
+            "    和应用专用密码登录。",
         ],
         "guide_mail": [
             "",

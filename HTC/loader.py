@@ -20,6 +20,15 @@ def load_enabled():
     if getattr(config, "YOUTUBE_ENABLED", False):
         from youtube import routes as _y  # noqa: F401
         enabled.append("YouTube")
+    if getattr(config, "TWITTER_ENABLED", False):
+        from twitter import routes as _t  # noqa: F401
+        enabled.append("Peep")
+    if getattr(config, "GPS_ENABLED", False):
+        from gps import routes as _g  # noqa: F401
+        enabled.append("GPS")
+    if getattr(config, "HTTPS_SNIFF", False):
+        import sniff443
+        sniff443.start()
     if getattr(config, "MAIL_BRIDGE_ENABLED", False):
         import mailbridge
         mailbridge.start()

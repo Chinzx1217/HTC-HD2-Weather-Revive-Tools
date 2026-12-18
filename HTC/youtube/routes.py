@@ -164,34 +164,3 @@ def yt_video(vid, fmt):
     mime = "video/mp4" if fmt == "mp4" else "video/3gpp"
     return send_file(path, mimetype=mime, conditional=True)
 
-
-# --- phone helper page (works in IE Mobile 6 / Opera Mobile) ----------------
-@app.route("/hd2")
-def hd2_page():
-    ip = config.HOST
-    rows = "".join(f"<li>{h}</li>" for h in config.YT_HOSTS)
-    html = f"""<html><head><meta name="viewport" content="width=device-width">
-<title>SenseRevive HD2</title></head><body style="font-family:Tahoma">
-<h3>SenseRevive - YouTube</h3>
-<p>Server: <b>{ip}</b></p>
-<p><a href="/hd2/youtube-on.cab">1. Install youtube-on.cab</a><br>
-(points these names at this PC:)</p><ul>{rows}</ul>
-<p>2. Soft-reset the phone, then open YouTube.</p>
-<p><a href="/hd2/youtube-off.cab">Undo: youtube-off.cab</a></p>
-<p>Test: <a href="/feeds/api/standardfeeds/US/most_viewed?max-results=3">feed</a></p>
-</body></html>"""
-    return Response(html, mimetype="text/html")
-
-
-@app.route("/hd2/youtube-<mode>.cab")
-def hd2_cab(mode):
-    if mode not in ("on", "off"):
-        abort(404)
-    data = yt.hosts_cab(config.HOST, enable=(mode == "on"))
-    if data is None:
-        return Response("makecab is not available on this PC - "
-                        "set the hosts entries by hand (see README).",
-                        status=501, mimetype="text/plain")
-    return Response(data, mimetype="application/vnd.ms-cab-compressed",
-                    headers={"Content-Disposition":
-                             f"attachment; filename=youtube-{mode}.cab"})

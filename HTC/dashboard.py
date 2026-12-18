@@ -129,13 +129,17 @@ def render_guide(hostport, config):
     ip = config.HOST
     ipb = " ".join(f"{int(x):02X}" for x in ip.split(".")) if ip.count(".") == 3 else "?"
     lines = list(t("guide"))
+    import hosts as _hosts
     if getattr(config, "YOUTUBE_ENABLED", False):
         lines += t("guide_yt")
+    if getattr(config, "TWITTER_ENABLED", False):
+        lines += t("guide_peep")
     if getattr(config, "MAIL_BRIDGE_ENABLED", False):
         lines += t("guide_mail")
     for ln in lines:
         line = ln.format(hp=hostport, ip=ip, ipb=ipb,
-                         hosts=", ".join(getattr(config, "YT_HOSTS", [])))
+                         hosts=", ".join(_hosts.hosts_for("youtube")),
+                         phosts=", ".join(_hosts.hosts_for("peep")))
         if "ServerURLOverride" in line or "http://" in line or ipb in line:
             out("  " + YELLOW(line))
         else:

@@ -68,7 +68,6 @@ VIDEO_MAX_HEIGHT = 360           # 360 = 640x360, plays smoothly on the HD2
 VIDEO_MAX_MINUTES = 30           # longer videos are refused (transcode time)
 VIDEO_KEEP_DAYS = 3              # delete cached videos after this many days
 YT_PREFETCH = 2                  # pre-convert the first N videos of each list
-YT_HOSTS = ["gdata.youtube.com", "www.google.com"]  # names sent to the phone
 
 YOUTUBE_API_KEY = os.environ.get("SR_YT_KEY", YOUTUBE_API_KEY)
 
@@ -77,6 +76,27 @@ YOUTUBE_API_KEY = os.environ.get("SR_YT_KEY", YOUTUBE_API_KEY)
 # ---------------------------------------------------------------------------
 # The phone's TLS 1.0 is too old for Gmail; it connects to this PC without SSL
 # and the PC talks modern TLS to Gmail. (local port, server, server port, name)
+# ---------------------------------------------------------------------------
+# Peep (HTC's Twitter app) -> Bluesky. Sign in to Peep with your Bluesky
+# handle + a Bluesky App password. See README "Peep".
+# ---------------------------------------------------------------------------
+TWITTER_ENABLED = True
+BSKY_SERVICE = "https://bsky.social"
+
+# QuickGPS: serve fresh gpsOneXTRA data (xtra.bin) from Qualcomm
+GPS_ENABLED = True
+
+# Log which hostnames the phone tries over HTTPS (port 443). Helps find out
+# what else can be revived. Nothing is answered on 443.
+HTTPS_SNIFF = True
+
+# Names the phone's hosts table should point at this PC, per feature
+# (the /hd2 page offers one install .cab per group, plus "all").
+HOSTS_GROUPS = {
+    "youtube": ["gdata.youtube.com", "www.google.com"],
+    "peep": ["twitter.com", "api.twitter.com", "search.twitter.com"],
+}
+
 MAIL_BRIDGE_ENABLED = True
 MAIL_BRIDGES = [
     (1143, "imap.gmail.com", 993, "IMAP"),

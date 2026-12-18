@@ -1,7 +1,8 @@
 # SenseRevive
 
 > 在自己电脑上跑一个小服务器，让 **Windows Mobile 的 HTC 手机**（HD2 等）上
-> 已经"死掉"的 **天气**、**股票** Sense 小工具、**HTC YouTube** 程序和 **Gmail 邮件**重新能用。
+> 已经"死掉"的 **天气**、**股票** Sense 小工具、**HTC YouTube**、**Peep**（接 Bluesky）、
+> **QuickGPS** 和 **Gmail 邮件**重新能用。
 > 带一个在 **cmd 里操作的中英文菜单界面**。
 >
 > A tiny PC server that revives the dead **Weather** and **Stocks** HTC Sense
@@ -33,9 +34,11 @@ to the original authors.
 | **天气 / Weather** | ✅ 实测可用 / tested | 注册表 URL 覆盖 / registry URL override |
 | **股票 / Stocks** | ✅ 实测可用 / tested | 注册表 URL 覆盖 / registry URL override |
 | **YouTube** | 🧪 新增，**还没在真机上验证** / new, **not yet tested on a real HD2** | 手机 hosts 把 `gdata.youtube.com` 指到电脑 / phone hosts entry → this PC |
+| **Peep → Bluesky** | 🧪 新增，电脑端测过 / new, PC side tested | hosts 把 `twitter.com` 指到电脑，内容来自你的 Bluesky 帐号 |
+| **QuickGPS** | 🧪 新增 / new | 电脑转发 Qualcomm 的 `xtra.bin`（还在线）/ fresh `xtra.bin` |
 | **邮件 Gmail / Email** | 🧪 新增，电脑端测过 / new, PC side tested | 电脑做 TLS 桥 / PC bridges old TLS → modern TLS |
 | **上网 / Web browsing** | ➡️ 用现成的 [WebOne](https://github.com/atauenis/webone) | 见 [上网](#上网--web-browsing) |
-| Twitter | ❌ 做不到 / impossible | 旧 API 已关闭 / old API shut down |
+| Twitter 本身 / Twitter itself | ❌ 做不到 / impossible | API 收费，所以 Peep 改接 Bluesky |
 | Facebook | ❌ 做不到 / impossible | 见下面 [Facebook](#facebook) |
 
 其他服务能不能救，见 [还能恢复什么](#还能恢复什么--what-else)。
@@ -191,10 +194,10 @@ HKEY_LOCAL_MACHINE\Comm\Tcpip\Hosts\www.google.com
 Press `[g]` in the menu — it prints the bytes for your IP.
 
 > `www.google.com` 是给程序第一次启动时的"注册设备"请求用的。指过来以后手机浏览器
-> 就打不开 Google 首页了；不需要的话可以在 `config.py` 的 `YT_HOSTS` 里删掉它再试。
+> 就打不开 Google 首页了；不需要的话可以在 `config.py` 的 `HOSTS_GROUPS["youtube"]` 里删掉它再试。
 > `www.google.com` is for the app's first-run "register device" call; while it's
 > redirected the phone's browser can't open google.com. Remove it from
-> `YT_HOSTS` if YouTube works without it.
+> `HOSTS_GROUPS["youtube"]` if YouTube works without it.
 
 **3. 软重启手机，打开 YouTube。/ Soft-reset the phone, open YouTube.**
 
@@ -226,6 +229,73 @@ Press `[g]` in the menu — it prints the bytes for your IP.
 > Honest note: everything is tested on the PC side (feeds, thumbnails, download,
 > transcode, Range requests), but **not yet on a real HD2**. The logs tell you
 > exactly what the app asks for.
+
+---
+
+## Peep（HTC 的 Twitter 程序）→ Bluesky
+
+Twitter/X 的 API 现在收费，旧接口全关了，**Twitter 本身救不回来**。但 Peep 是用
+**明文 HTTP** 连 `twitter.com` 的（2011 年的安全公告
+[TAD-2011-001](https://seclists.org/bugtraq/2011/Feb/31) 记录了它的请求），所以可以
+用 hosts 把它接到电脑，电脑再换成 **Bluesky**（免费、开放、玩法跟以前的 Twitter 几乎一样）。
+
+Twitter's API is paid now, so Twitter itself can't come back. But Peep talks
+**plain HTTP** to `twitter.com` (documented in advisory TAD-2011-001), so the
+hosts trick sends it to this PC, which serves your **Bluesky** account in the
+2010 Twitter API format.
+
+| Peep 里 / In Peep | Bluesky |
+|---|---|
+| 时间线 / Timeline | 你关注的人（Following） |
+| @提到我 / Mentions | 通知里的提及、回复、引用 |
+| 发推 / Tweet、回复 / Reply | 发帖、回复（Bluesky 上限 300 字） |
+| 收藏 / Favorite | 点赞 Like |
+| 转推 / Retweet | 转发 Repost |
+| 个人资料、头像 / Profiles, avatars | ✅（头像转成 JPEG 走 http） |
+| 图片 / Pictures | 文字后面加 `[pic: http://电脑/tw/pic/…]`，点开用浏览器看 |
+| 私信 / DMs | ❌ 空的（Bluesky 私信要另外的权限） |
+
+**设置 / Setup**
+1. Bluesky App：设置 → 隐私与安全 → **应用专用密码** → 新建一个。
+   Bluesky: Settings → Privacy and security → **App passwords** → add.
+2. 手机浏览器开 `http://电脑IP:5000/hd2` → 安装 **peep-on.cab**
+   （把 `twitter.com`、`api.twitter.com`、`search.twitter.com` 指到电脑），软重启。
+3. 打开 Peep 登录：用户名填 Bluesky 帐号（如 `name.bsky.social`），密码填应用专用密码。
+
+> 🧪 电脑端测过：OAuth 登录流程、密码错误提示、真实 Bluesky 帖子转成 Twitter 格式
+> （JSON 和 XML）、头像、未登录返回 401。**登录后的读写（时间线、发帖、点赞）没有用真
+> 帐号测过**，也没在 HD2 上试过。Peep 登录页是"抓网页"的方式，如果登录卡住，把 `[l]` 日志
+> 和 `cache/unknown.log` 发出来就能对上。
+
+---
+
+## QuickGPS
+
+HD2 的 GPS 芯片（Qualcomm）用 **gpsOneXTRA** 辅助数据 `xtra.bin` 加速定位。
+Qualcomm 的服务器**现在还在**用明文 HTTP 提供（`xtra1.gpsonextra.net`、
+`xtrapath1.izatcloud.net`），HTC 自己的下载服务器才是死掉的那个。
+
+SenseRevive 对任何 `…/xtra.bin`、`xtra2.bin` 请求都回最新数据（每小时更新）。
+
+- 看 `HKEY_LOCAL_MACHINE\Software\HTC\QuickGPS` 下面的子键（`0`、`1`、`2`），里面是
+  QuickGPS 去下载的服务器。改成你电脑的 IP（端口 80），或者如果是域名，就把那个域名
+  加进 `config.py` 的 `HOSTS_GROUPS` 用 cab 指过来。
+- 然后打开 QuickGPS 点下载，`[l]` 日志里出现 `[gps] served xtra.bin` 就成功了。
+- 如果日志里是 `[404]`，`cache/unknown.log` 会记下它要的地址。
+
+> 🧪 电脑端测过（两个文件都能取到），HD2 上的 QuickGPS 注册表格式没有亲眼看过，
+> 所以这一步要你在手机上看一下。
+
+---
+
+## 找出还能救的东西 / Finding what else can be revived
+
+- 手机请求了本工具**还不认识**的 HTTP 地址 → 完整记录到 **`cache/unknown.log`**
+  （地址、header、内容；不记密码头）。
+- 手机试图用 **HTTPS** 连某个域名 → 443 端口的嗅探器记下**域名**（`[https] … tried
+  HTTPS to xxx`），说明那个功能需要证书，hosts 方法不够。
+- Every unknown HTTP request is saved to `cache/unknown.log`; HTTPS attempts are
+  logged by hostname. Send those and the next feature can be added.
 
 ---
 
@@ -286,9 +356,10 @@ WebOne 的作者提醒有些 Windows Mobile 版本的代理设置有 bug，代�
 | HD2 上的东西 / Feature | 能不能 / Possible? | 说明 / Notes |
 |---|---|---|
 | 天气 / 股票 / YouTube / Gmail | ✅ 本工具 | 见上 |
+| Peep | ✅ 本工具，接 Bluesky | Twitter 本身收费，救不了 |
+| QuickGPS | ✅ 本工具 | 要在手机上把下载服务器指过来，见上 |
 | 浏览器上网 | ✅ WebOne / WRP | 见上 |
-| QuickGPS（GPS 快速定位数据） | 🤔 可能 | HTC 的下载服务器没了；Qualcomm 的 xtra 数据还在。需要先知道 HD2 连哪个地址 —— 开 QuickGPS 下载时看 `[l]` 日志（要先用 hosts 指过来），有了地址就能补 |
-| Twitter（Peep） | ❌ | X 的 API 现在收费，旧接口全关 |
+| Windows Live Messenger | ❌ | 复活服务器 Escargot 不支持 WM 版 |
 | Facebook | ❌ | 见下 |
 | Outlook.com / Hotmail / Exchange 同步 | ❌ | 微软只收 OAuth / 新协议 |
 | Google 地图 for WM | ❌ | 旧地图接口已关 |
@@ -347,6 +418,10 @@ HTC/
 ├── loader.py       ← 加载模块 / loads modules
 ├── discovery.py    ← 记录每个请求（排错用）/ request logger
 ├── mailbridge.py   ← Gmail IMAP/SMTP 的 TLS 桥 / mail TLS bridge
+├── hosts.py        ← 生成手机 hosts 的 .cab / builds the hosts .cab files
+├── sniff443.py     ← 记录手机想走 HTTPS 的域名 / logs HTTPS hostnames
+├── twitter/        ← Peep：2010 Twitter API ← Bluesky
+├── gps/            ← QuickGPS 的 xtra.bin
 ├── bootstrap.py    ← 自动装依赖 / auto-installs deps
 ├── weather/        ← 天气（Open-Meteo / Nominatim, 免 key）
 ├── stocks/         ← 股票（yfinance, 免 key）

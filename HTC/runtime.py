@@ -129,6 +129,22 @@ def service_status(app, config, port80=None):
         else:
             out.append(("YouTube", "ready",
                         "yt_api" if yt.using_api() else "yt_nokey"))
+    p80_ok = config.PORT == 80 or bool(port80 and port80.running)
+    if getattr(config, "TWITTER_ENABLED", False):
+        if p80_ok:
+            import twitter.bsky as B
+            out.append(("Peep", "ready", f"-> Bluesky ({len(B._sessions)} signed in)"))
+        else:
+            out.append(("Peep", "error", "port 80 busy"))
+    if getattr(config, "GPS_ENABLED", False):
+        out.append(("GPS", "ready", "xtra.bin from Qualcomm"))
+    if getattr(config, "HTTPS_SNIFF", False):
+        import sniff443
+        if sniff443.STATE["ok"]:
+            seen = ", ".join(list(sniff443.STATE["seen"])[-3:])
+            out.append(("HTTPS", "ready", "443 sniffer" + (f": {seen}" if seen else "")))
+        else:
+            out.append(("HTTPS", "off", "443 busy (optional) " + sniff443.STATE["err"][:30]))
     if getattr(config, "MAIL_BRIDGE_ENABLED", False):
         import mailbridge
         for label, st in mailbridge.STATE.items():
@@ -142,7 +158,9 @@ def service_status(app, config, port80=None):
 def make_port80(app, config):
     """The HTC YouTube app always talks to port 80. When the main port isn't
     80, run a second listener there (same Flask app)."""
-    if not getattr(config, "YOUTUBE_ENABLED", False) or config.PORT == 80:
+    wants80 = (getattr(config, "YOUTUBE_ENABLED", False)
+               or getattr(config, "TWITTER_ENABLED", False))
+    if not wants80 or config.PORT == 80:
         return None
     c = ServerController(app, config.HOST, 80)
     c.start()
