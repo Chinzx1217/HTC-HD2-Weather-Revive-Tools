@@ -1,7 +1,7 @@
 # SenseRevive
 
 > 在自己电脑上跑一个小服务器，让 **Windows Mobile 的 HTC 手机**（HD2 等）上
-> 已经"死掉"的 **天气**、**股票** Sense 小工具和 **HTC YouTube** 程序重新能用。
+> 已经"死掉"的 **天气**、**股票** Sense 小工具、**HTC YouTube** 程序和 **Gmail 邮件**重新能用。
 > 带一个在 **cmd 里操作的中英文菜单界面**。
 >
 > A tiny PC server that revives the dead **Weather** and **Stocks** HTC Sense
@@ -33,8 +33,12 @@ to the original authors.
 | **天气 / Weather** | ✅ 实测可用 / tested | 注册表 URL 覆盖 / registry URL override |
 | **股票 / Stocks** | ✅ 实测可用 / tested | 注册表 URL 覆盖 / registry URL override |
 | **YouTube** | 🧪 新增，**还没在真机上验证** / new, **not yet tested on a real HD2** | 手机 hosts 把 `gdata.youtube.com` 指到电脑 / phone hosts entry → this PC |
+| **邮件 Gmail / Email** | 🧪 新增，电脑端测过 / new, PC side tested | 电脑做 TLS 桥 / PC bridges old TLS → modern TLS |
+| **上网 / Web browsing** | ➡️ 用现成的 [WebOne](https://github.com/atauenis/webone) | 见 [上网](#上网--web-browsing) |
 | Twitter | ❌ 做不到 / impossible | 旧 API 已关闭 / old API shut down |
 | Facebook | ❌ 做不到 / impossible | 见下面 [Facebook](#facebook) |
+
+其他服务能不能救，见 [还能恢复什么](#还能恢复什么--what-else)。
 
 ---
 
@@ -225,6 +229,73 @@ Press `[g]` in the menu — it prints the bytes for your IP.
 
 ---
 
+## 邮件 / Email (Gmail)
+
+WM 6.5 只会 SSL 3.0 / TLS 1.0，Gmail 早就不接受了，所以 Outlook Mobile 收不了信。
+SenseRevive 在电脑上开两个端口：手机**不加密**连电脑（只在你家 Wi-Fi 里），
+电脑再用现代 TLS 连 Gmail，内容原封不动转过去。只接受局域网地址的连接。
+
+WM 6.5 only speaks TLS 1.0, which Gmail refuses. The phone connects to the PC
+**without SSL** (on your LAN only); the PC talks modern TLS to Gmail and passes
+everything through. Only private-LAN clients are accepted.
+
+```
+phone --IMAP--> PC:1143 ==TLS==> imap.gmail.com:993
+phone --SMTP--> PC:1025 ==TLS==> smtp.gmail.com:465
+```
+
+1. Gmail 开**两步验证**，再到 <https://myaccount.google.com/apppasswords> 建一个
+   **应用专用密码**（16 位）。普通密码不能用。
+   Turn on 2-Step Verification and create an **App password**; your normal
+   password won't work.
+2. 手机：短信/邮件 → 新建电子邮件帐户 → 输入地址 → **跳过自动设置** → 其他 (POP3/IMAP)：
+
+| 项目 / Field | 填 / Value |
+|---|---|
+| 帐户类型 / Account type | IMAP4 |
+| 收件服务器 / Incoming | `192.168.1.20:1143`（你的电脑 IP）·  SSL **关 / off** |
+| 发件服务器 / Outgoing | `192.168.1.20:1025` · SSL **关 / off** · 需要验证 **开 / on** |
+| 用户名 / User | `你@gmail.com` |
+| 密码 / Password | 应用专用密码 / the App password |
+
+3. 菜单里 `IMAP`、`SMTP` 两行显示 `ready` 就对了；按 `[l]` 能看到手机连进来。
+
+> 端口可在 `config.py` 的 `MAIL_BRIDGES` 改；也能加别家（如 `imap.mail.yahoo.com`）。
+> Outlook.com / Hotmail **不行**：微软 2024 年起 IMAP 只收 OAuth 登录，老手机不支持。
+> 🧪 电脑端测过（Gmail 的 IMAP/SMTP 应答都正常通过），还没在 HD2 真机上收过信。
+
+---
+
+## 上网 / Web browsing
+
+HD2 的 Opera Mobile / IE Mobile 打不开现在的 HTTPS 网站。不用自己写，直接用现成的
+**[WebOne](https://github.com/atauenis/webone)**（专门给老浏览器的代理，Windows 可用）：
+
+1. 电脑装 WebOne 并运行（默认端口 8080）。
+2. 手机：设置 → 连接 → Wi-Fi → 代理设置，HTTP 代理填 `电脑IP:8080`；
+   或者不设代理，直接打开 `http://电脑IP:8080/https://网址`。
+3. 它会把 HTTPS 网站转成老浏览器能看的 HTTP，图片也会转格式。
+
+WebOne 的作者提醒有些 Windows Mobile 版本的代理设置有 bug，代理不行就用第二种网址写法。
+太复杂的网站（Facebook 等）可以改用 [WRP](https://github.com/tenox7/wrp)（整页渲染成图片）。
+
+---
+
+## 还能恢复什么 / What else?
+
+| HD2 上的东西 / Feature | 能不能 / Possible? | 说明 / Notes |
+|---|---|---|
+| 天气 / 股票 / YouTube / Gmail | ✅ 本工具 | 见上 |
+| 浏览器上网 | ✅ WebOne / WRP | 见上 |
+| QuickGPS（GPS 快速定位数据） | 🤔 可能 | HTC 的下载服务器没了；Qualcomm 的 xtra 数据还在。需要先知道 HD2 连哪个地址 —— 开 QuickGPS 下载时看 `[l]` 日志（要先用 hosts 指过来），有了地址就能补 |
+| Twitter（Peep） | ❌ | X 的 API 现在收费，旧接口全关 |
+| Facebook | ❌ | 见下 |
+| Outlook.com / Hotmail / Exchange 同步 | ❌ | 微软只收 OAuth / 新协议 |
+| Google 地图 for WM | ❌ | 旧地图接口已关 |
+| Windows Marketplace / My Phone | ❌ | 微软服务已关（老 .cab 程序还能装） |
+
+---
+
 ## Facebook
 
 **做不到，也不是本工具能补的。/ Not possible.**
@@ -275,6 +346,7 @@ HTC/
 ├── runtime.py      ← 服务器控制、80 端口、状态 / server control, port 80, status
 ├── loader.py       ← 加载模块 / loads modules
 ├── discovery.py    ← 记录每个请求（排错用）/ request logger
+├── mailbridge.py   ← Gmail IMAP/SMTP 的 TLS 桥 / mail TLS bridge
 ├── bootstrap.py    ← 自动装依赖 / auto-installs deps
 ├── weather/        ← 天气（Open-Meteo / Nominatim, 免 key）
 ├── stocks/         ← 股票（yfinance, 免 key）

@@ -20,4 +20,8 @@ def load_enabled():
     if getattr(config, "YOUTUBE_ENABLED", False):
         from youtube import routes as _y  # noqa: F401
         enabled.append("YouTube")
+    if getattr(config, "MAIL_BRIDGE_ENABLED", False):
+        import mailbridge
+        mailbridge.start()
+        enabled.append("Mail")
     return enabled

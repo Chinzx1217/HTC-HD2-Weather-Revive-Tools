@@ -131,6 +131,8 @@ def render_guide(hostport, config):
     lines = list(t("guide"))
     if getattr(config, "YOUTUBE_ENABLED", False):
         lines += t("guide_yt")
+    if getattr(config, "MAIL_BRIDGE_ENABLED", False):
+        lines += t("guide_mail")
     for ln in lines:
         line = ln.format(hp=hostport, ip=ip, ipb=ipb,
                          hosts=", ".join(getattr(config, "YT_HOSTS", [])))

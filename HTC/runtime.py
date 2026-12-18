@@ -129,6 +129,13 @@ def service_status(app, config, port80=None):
         else:
             out.append(("YouTube", "ready",
                         "yt_api" if yt.using_api() else "yt_nokey"))
+    if getattr(config, "MAIL_BRIDGE_ENABLED", False):
+        import mailbridge
+        for label, st in mailbridge.STATE.items():
+            note = f":{st['port']} -> {st['remote']}"
+            if st["err"]:
+                note += "  " + st["err"]
+            out.append((label, "ready" if st["ok"] else "error", note))
     return out
 
 

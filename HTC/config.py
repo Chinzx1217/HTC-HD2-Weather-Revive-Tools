@@ -73,6 +73,17 @@ YT_HOSTS = ["gdata.youtube.com", "www.google.com"]  # names sent to the phone
 YOUTUBE_API_KEY = os.environ.get("SR_YT_KEY", YOUTUBE_API_KEY)
 
 # ---------------------------------------------------------------------------
+# Mail bridge (Outlook Mobile -> Gmail) — see README "Email"
+# ---------------------------------------------------------------------------
+# The phone's TLS 1.0 is too old for Gmail; it connects to this PC without SSL
+# and the PC talks modern TLS to Gmail. (local port, server, server port, name)
+MAIL_BRIDGE_ENABLED = True
+MAIL_BRIDGES = [
+    (1143, "imap.gmail.com", 993, "IMAP"),
+    (1025, "smtp.gmail.com", 465, "SMTP"),
+]
+
+# ---------------------------------------------------------------------------
 # Derived values — leave alone
 # ---------------------------------------------------------------------------
 def _detect_lan_ip():
