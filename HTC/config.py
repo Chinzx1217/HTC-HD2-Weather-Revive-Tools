@@ -1,8 +1,9 @@
 """
 SenseRevive configuration — edit this file, then run `python start.py`.
 
-A small server that revives the HTC Sense **Weather** and **Stocks** widgets on
-Windows Mobile HTC phones (HD2 and friends) using only your PC.
+A small server that revives the HTC Sense **Weather** and **Stocks** widgets
+and the HTC **YouTube** app on Windows Mobile HTC phones (HD2 and friends)
+using only your PC.
 """
 from flask import Flask
 import os
@@ -42,6 +43,34 @@ except ValueError:
 # ---------------------------------------------------------------------------
 WEATHER_ENABLED = True
 STOCKS_ENABLED = True
+
+# ---------------------------------------------------------------------------
+# YouTube (HTC YouTube app on HD2 & friends) — see README "YouTube"
+# ---------------------------------------------------------------------------
+# The HTC YouTube app has no registry override: it always calls
+# http://gdata.youtube.com/... on port 80. We point that name at this PC with
+# the phone's hosts registry, so the server ALSO listens on port 80.
+YOUTUBE_ENABLED = True
+
+# Optional YouTube Data API v3 key (free, from console.cloud.google.com).
+#   With a key   : "Most viewed" = the real trending chart, better search.
+#   Without a key: everything goes through yt-dlp (no account needed); the
+#                  "Most viewed" tab shows search results for YT_HOME_QUERY.
+# Never commit your key — you can also pass it as SR_YT_KEY=... instead.
+YOUTUBE_API_KEY = ""
+YT_REGION = "US"                 # trending chart region (API key mode)
+YT_HOME_QUERY = "music"          # "Most viewed" content in no-key mode
+
+# Videos are downloaded with yt-dlp and re-encoded by ffmpeg into what the
+# HD2 can play: H.264 Baseline + AAC in MP4 (and a small 3GP).
+FFMPEG = "ffmpeg"                # or a full path, e.g. r"C:\ffmpeg\bin\ffmpeg.exe"
+VIDEO_MAX_HEIGHT = 360           # 360 = 640x360, plays smoothly on the HD2
+VIDEO_MAX_MINUTES = 30           # longer videos are refused (transcode time)
+VIDEO_KEEP_DAYS = 3              # delete cached videos after this many days
+YT_PREFETCH = 2                  # pre-convert the first N videos of each list
+YT_HOSTS = ["gdata.youtube.com", "www.google.com"]  # names sent to the phone
+
+YOUTUBE_API_KEY = os.environ.get("SR_YT_KEY", YOUTUBE_API_KEY)
 
 # ---------------------------------------------------------------------------
 # Derived values — leave alone

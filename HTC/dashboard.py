@@ -86,7 +86,8 @@ def render_home(controller, statuses, hostport):
     out(BOLD("  " + t("services")))
     for name, state, note in statuses:
         label = t(name)
-        notetxt = t(note) if note in ("needs_net", "disabled") else note
+        notetxt = t(note) if note in ("needs_net", "disabled", "yt_api",
+                                      "yt_nokey") else note
         line = f"   {_DOT[state]} {label:<8} {_WORD[state]}"
         if notetxt:
             line += GREY(f"   {notetxt}")
@@ -120,14 +121,20 @@ def render_logs(buffer):
     out("  " + CYAN(t("logs_menu")))
 
 
-def render_guide(hostport):
+def render_guide(hostport, config):
     clear()
     _banner()
     out(BOLD("  " + t("guide_title")))
     out(GREY("  " + "─" * 56))
-    for ln in t("guide"):
-        line = ln.format(hp=hostport)
-        if "ServerURLOverride" in line or "http://" in line:
+    ip = config.HOST
+    ipb = " ".join(f"{int(x):02X}" for x in ip.split(".")) if ip.count(".") == 3 else "?"
+    lines = list(t("guide"))
+    if getattr(config, "YOUTUBE_ENABLED", False):
+        lines += t("guide_yt")
+    for ln in lines:
+        line = ln.format(hp=hostport, ip=ip, ipb=ipb,
+                         hosts=", ".join(getattr(config, "YT_HOSTS", [])))
+        if "ServerURLOverride" in line or "http://" in line or ipb in line:
             out("  " + YELLOW(line))
         else:
             out("  " + line)
@@ -135,7 +142,17 @@ def render_guide(hostport):
     out("  " + CYAN(t("guide_menu")))
 
 
-def _change_port(controller, config):
+def _sync_port80(controller, config, port80, app):
+    """Keep the extra YouTube listener on :80 only while the main port isn't 80."""
+    from runtime import make_port80
+    if port80[0] and (config.PORT == 80 or not controller.running):
+        port80[0].stop()
+        port80[0] = None
+    if port80[0] is None and controller.running:
+        port80[0] = make_port80(app, config)
+
+
+def _change_port(controller, config, port80=None, app=None):
     out(t("port_current") + BOLD(str(config.PORT)))
     val = ask(t("port_ask"))
     if not val:
@@ -151,6 +168,9 @@ def _change_port(controller, config):
     was = controller.running
     if was:
         controller.stop()
+    if port80 is not None and port80[0] and p == 80:
+        port80[0].stop()
+        port80[0] = None
     config.set_port(p)
     controller.port = p
     if was:
@@ -159,18 +179,22 @@ def _change_port(controller, config):
         else:
             out(RED(t("port_fail").format(p=p, err=controller.last_error)))
             out(GREY(t("port_inuse")))
+    if port80 is not None:
+        _sync_port80(controller, config, port80, app)
     out(YELLOW(t("port_remind")))
     ask(t("enter"))
 
 
-def run_dashboard(controller, buffer, app, config):
+def run_dashboard(controller, buffer, app, config, port80=None):
     _enable_windows_ansi()
     from runtime import service_status
+    if port80 is None:
+        port80 = [None]
     screen = "home"
     while True:
         hostport = config.HOSTPORT
         if screen == "home":
-            render_home(controller, service_status(app, config), hostport)
+            render_home(controller, service_status(app, config, port80[0]), hostport)
             raw = ask(t("prompt"))
             if raw == "L":                       # capital L = switch language
                 i18n.toggle_lang()
@@ -180,6 +204,7 @@ def run_dashboard(controller, buffer, app, config):
                 break
             elif ch == "s":
                 controller.stop() if controller.running else controller.start()
+                _sync_port80(controller, config, port80, app)
             elif ch == "r":
                 continue
             elif ch == "l":
@@ -187,7 +212,7 @@ def run_dashboard(controller, buffer, app, config):
             elif ch == "g":
                 screen = "guide"
             elif ch == "p":
-                _change_port(controller, config)
+                _change_port(controller, config, port80, app)
         elif screen == "logs":
             render_logs(buffer)
             ch = ask(t("prompt")).lower()
@@ -196,7 +221,7 @@ def run_dashboard(controller, buffer, app, config):
             elif ch == "c":
                 buffer.clear()
         elif screen == "guide":
-            render_guide(hostport)
+            render_guide(hostport, config)
             ch = ask(t("prompt")).lower()
             if ch in ("b", "back", "h", "home", "q"):
                 screen = "home"
@@ -204,4 +229,7 @@ def run_dashboard(controller, buffer, app, config):
     clear()
     out(t("bye_stop"))
     controller.stop()
+    if port80[0]:
+        port80[0].stop()
+        port80[0] = None
     out(t("bye"))

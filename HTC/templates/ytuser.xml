@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<entry xmlns='http://www.w3.org/2005/Atom' xmlns:yt='http://gdata.youtube.com/schemas/2007' xmlns:gd='http://schemas.google.com/g/2005'>
+  <id>http://gdata.youtube.com/feeds/api/users/{{ user }}</id>
+  <published>{{ ch.published }}</published>
+  <updated>{{ updated }}</updated>
+  <category scheme='http://schemas.google.com/g/2005#kind' term='http://gdata.youtube.com/schemas/2007#userProfile'/>
+  <title type='text'>{{ ch.title }}</title>
+  <content type='text'>{{ ch.description }}</content>
+  <link rel='alternate' type='text/html' href='http://www.youtube.com/channel/{{ ch.id }}'/>
+  <link rel='self' type='application/atom+xml' href='http://{{ hp }}/feeds/api/users/{{ user }}'/>
+  <author><name>{{ ch.title }}</name><uri>http://{{ hp }}/feeds/api/users/{{ user }}</uri></author>
+  <gd:feedLink rel='http://gdata.youtube.com/schemas/2007#user.uploads' href='http://{{ hp }}/feeds/api/users/{{ user }}/uploads'/>
+  <yt:username>{{ user }}</yt:username>
+  <yt:firstName>{{ ch.title }}</yt:firstName>
+  <yt:location>{{ ch.country }}</yt:location>
+  <yt:statistics lastWebAccess='{{ updated }}' subscriberCount='{{ ch.subscribers }}' videoWatchCount='0' viewCount='{{ ch.views }}' totalUploadViews='{{ ch.views }}'/>
+</entry>

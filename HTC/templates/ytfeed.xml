@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+{%- from "_ytentry.xml" import entry %}
+<feed xmlns='http://www.w3.org/2005/Atom' xmlns:media='http://search.yahoo.com/mrss/' xmlns:openSearch='http://a9.com/-/spec/opensearchrss/1.0/' xmlns:gd='http://schemas.google.com/g/2005' xmlns:yt='http://gdata.youtube.com/schemas/2007'>
+  <id>http://gdata.youtube.com{{ path }}</id>
+  <updated>{{ updated }}</updated>
+  <category scheme='http://schemas.google.com/g/2005#kind' term='http://gdata.youtube.com/schemas/2007#video'/>
+  <title type='text'>{{ title }}</title>
+  <logo>http://www.youtube.com/img/pic_youtubelogo_123x63.gif</logo>
+  <link rel='alternate' type='text/html' href='http://www.youtube.com'/>
+  <link rel='http://schemas.google.com/g/2005#feed' type='application/atom+xml' href='http://{{ hp }}{{ path }}'/>
+  <link rel='self' type='application/atom+xml' href='http://{{ hp }}{{ self_qs }}'/>
+  {%- if next_qs %}
+  <link rel='next' type='application/atom+xml' href='http://{{ hp }}{{ next_qs }}'/>
+  {%- endif %}
+  <author><name>YouTube</name><uri>http://www.youtube.com/</uri></author>
+  <generator version='2.0' uri='http://gdata.youtube.com/'>YouTube data API</generator>
+  <openSearch:totalResults>{{ total }}</openSearch:totalResults>
+  <openSearch:startIndex>{{ start }}</openSearch:startIndex>
+  <openSearch:itemsPerPage>{{ per }}</openSearch:itemsPerPage>
+  {%- for v in videos %}
+  {{ entry(v, hp) }}
+  {%- endfor %}
+</feed>

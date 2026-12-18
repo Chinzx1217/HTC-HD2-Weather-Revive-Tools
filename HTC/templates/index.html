@@ -36,6 +36,13 @@ Weather.ServerURLOverride = http://{{ hostport }}/getstaticweather?locCode=%ls&a
     <p class="muted">Use this exact ip:port. Reboot the phone after adding them.</p>
   </div>
 
+  <div class="card">
+    <h2>YouTube (HTC YouTube app)</h2>
+    <p class="muted">On the phone's browser open <code>http://{{ hostport }}/hd2</code>
+       and install <b>youtube-on.cab</b> (points gdata.youtube.com at this PC), then soft-reset.
+       Self-test here: <a style="color:#58a6ff" href="/feeds/api/standardfeeds/US/most_viewed?max-results=3">most_viewed feed</a>.</p>
+  </div>
+
   <p class="muted">Self-test from this PC: open
      <code>http://{{ hostport }}/getstocks</code> — it should respond.</p>
   <p class="muted">A derivative ("魔改") of the

@@ -1,0 +1,3 @@
+<?xml version='1.0' encoding='UTF-8'?>
+{%- from "_ytentry.xml" import entry %}
+{{ entry(v, hp, root=true) }}

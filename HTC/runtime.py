@@ -101,7 +101,7 @@ def _rule_exists(app, prefix):
     return any(str(r).startswith(prefix) for r in app.url_map.iter_rules())
 
 
-def service_status(app, config):
+def service_status(app, config, port80=None):
     """Return [(name, state, note)]; state in ready|off|error."""
     out = []
     if config.WEATHER_ENABLED:
@@ -114,4 +114,29 @@ def service_status(app, config):
         out.append(("Stocks", "ready" if ok else "error", "needs_net"))
     else:
         out.append(("Stocks", "off", "disabled"))
+    if getattr(config, "YOUTUBE_ENABLED", False):
+        import youtube.helpers as yt
+        missing = []
+        if not yt.ytdlp_ok():
+            missing.append("yt-dlp")
+        if not yt.ffmpeg_path():
+            missing.append("ffmpeg")
+        if missing:
+            out.append(("YouTube", "error", "missing: " + ", ".join(missing)))
+        elif config.PORT != 80 and not (port80 and port80.running):
+            err = port80.last_error if port80 else ""
+            out.append(("YouTube", "error", "port 80 busy " + err[:40]))
+        else:
+            out.append(("YouTube", "ready",
+                        "yt_api" if yt.using_api() else "yt_nokey"))
     return out
+
+
+def make_port80(app, config):
+    """The HTC YouTube app always talks to port 80. When the main port isn't
+    80, run a second listener there (same Flask app)."""
+    if not getattr(config, "YOUTUBE_ENABLED", False) or config.PORT == 80:
+        return None
+    c = ServerController(app, config.HOST, 80)
+    c.start()
+    return c

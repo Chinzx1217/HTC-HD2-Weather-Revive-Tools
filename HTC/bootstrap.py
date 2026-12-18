@@ -9,7 +9,8 @@ import os
 import subprocess
 import sys
 
-_REQUIRED = {"flask": "Flask", "requests": "requests", "yfinance": "yfinance"}
+_REQUIRED = {"flask": "Flask", "requests": "requests", "yfinance": "yfinance",
+             "yt_dlp": "yt-dlp"}
 
 
 def _missing():

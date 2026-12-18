@@ -1,0 +1,40 @@
+{#- One GData v2 video <entry>. Namespace / scheme URIs stay the real
+    gdata.youtube.com strings (the app may compare them); every URL the phone
+    actually fetches points at this server ({{ hp }}). -#}
+{% macro entry(v, hp, root=false) -%}
+<entry{% if root %} xmlns='http://www.w3.org/2005/Atom' xmlns:media='http://search.yahoo.com/mrss/' xmlns:gd='http://schemas.google.com/g/2005' xmlns:yt='http://gdata.youtube.com/schemas/2007'{% endif %}>
+  <id>http://gdata.youtube.com/feeds/api/videos/{{ v.id }}</id>
+  <published>{{ v.published }}</published>
+  <updated>{{ v.published }}</updated>
+  <category scheme='http://schemas.google.com/g/2005#kind' term='http://gdata.youtube.com/schemas/2007#video'/>
+  <category scheme='http://gdata.youtube.com/schemas/2007/categories.cat' term='Entertainment' label='Entertainment'/>
+  <title type='text'>{{ v.title }}</title>
+  <content type='text'>{{ v.description }}</content>
+  <link rel='alternate' type='text/html' href='http://www.youtube.com/watch?v={{ v.id }}'/>
+  <link rel='http://gdata.youtube.com/schemas/2007#video.related' type='application/atom+xml' href='http://{{ hp }}/feeds/api/videos/{{ v.id }}/related'/>
+  <link rel='http://gdata.youtube.com/schemas/2007#mobile' type='text/html' href='http://{{ hp }}/yt/video/{{ v.id }}.3gp'/>
+  <link rel='self' type='application/atom+xml' href='http://{{ hp }}/feeds/api/videos/{{ v.id }}'/>
+  <author>
+    <name>{{ v.channel }}</name>
+    <uri>http://{{ hp }}/feeds/api/users/{{ v.channel_id or v.channel }}</uri>
+  </author>
+  <gd:rating average='4.5' max='5' min='1' numRaters='{{ (v.views // 100) or 1 }}' rel='http://schemas.google.com/g/2005#overall'/>
+  <yt:statistics favoriteCount='0' viewCount='{{ v.views }}'/>
+  <media:group>
+    <media:category label='Entertainment' scheme='http://gdata.youtube.com/schemas/2007/categories.cat'>Entertainment</media:category>
+    <media:content url='http://{{ hp }}/yt/video/{{ v.id }}.3gp' type='video/3gpp' medium='video' expression='full' duration='{{ v.seconds }}' yt:format='2'/>
+    <media:content url='http://{{ hp }}/yt/video/{{ v.id }}.mp4' type='video/mp4' medium='video' isDefault='true' expression='full' duration='{{ v.seconds }}' yt:format='3'/>
+    <media:content url='http://{{ hp }}/yt/video/{{ v.id }}.mp4' type='video/mp4' medium='video' expression='full' duration='{{ v.seconds }}' yt:format='6'/>
+    <media:credit role='uploader' scheme='urn:youtube' yt:display='{{ v.channel }}'>{{ v.channel_id or v.channel }}</media:credit>
+    <media:description type='plain'>{{ v.description }}</media:description>
+    <media:keywords/>
+    <media:player url='http://www.youtube.com/watch?v={{ v.id }}'/>
+    <media:thumbnail url='http://{{ hp }}/yt/thumb/{{ v.id }}.jpg' height='360' width='480' time='00:00:01'/>
+    <media:title type='plain'>{{ v.title }}</media:title>
+    <yt:duration seconds='{{ v.seconds }}'/>
+    <yt:uploaded>{{ v.published }}</yt:uploaded>
+    <yt:uploaderId>{{ v.channel_id }}</yt:uploaderId>
+    <yt:videoid>{{ v.id }}</yt:videoid>
+  </media:group>
+</entry>
+{%- endmacro %}

@@ -17,4 +17,7 @@ def load_enabled():
     if config.STOCKS_ENABLED:
         from stocks import routes as _s  # noqa: F401
         enabled.append("Stocks")
+    if getattr(config, "YOUTUBE_ENABLED", False):
+        from youtube import routes as _y  # noqa: F401
+        enabled.append("YouTube")
     return enabled
